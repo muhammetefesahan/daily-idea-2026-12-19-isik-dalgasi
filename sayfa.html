@@ -1,0 +1,89 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0709">
+  <title>Işık Dalgası</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>/*STIL*/</style>
+</head>
+<body>
+  <header>
+    <h1>✨ Işık Dalgası</h1>
+    <p>Konserde ya da tribünde herkesin telefonu aynı anda yansın. Bir kişi gösteriyi kurup kısa bir kod veriyor; herkes kodu ve koltuk numarasını giriyor. Telefonlar internet olmadan, sadece kendi saatlerine bakarak aynı dalgayı, nabzı ya da gökkuşağını çiziyor.</p>
+  </header>
+
+  <main>
+    <section class="sol">
+      <div class="kart" id="kurKart">
+        <h2>1. Gösteriyi kur</h2>
+        <div class="desenler" id="desenler" role="radiogroup" aria-label="Desen"></div>
+        <p class="not desen-not" id="desenNot"></p>
+        <div class="alan">
+          <span class="etiket">Renkler <small>(sırayla, en çok 6)</small></span>
+          <div class="renkler" id="renkler"></div>
+        </div>
+        <div class="iki-sutun">
+          <label>Tempo <output id="bpmY"></output><input type="range" id="bpm" min="40" max="240" step="1"></label>
+          <div class="alan"><span class="etiket">Şarkıya göre</span><button class="ikinci tam" id="vurus">👆 Vuruşa dokun</button></div>
+        </div>
+        <label id="hizAlan">Akış hızı <output id="hizY"></output><input type="range" id="hiz" min="1" max="60" step="1"></label>
+        <div class="iki-sutun">
+          <label id="genAlan">Dalga genişliği <output id="genY"></output><input type="range" id="genislik" min="1" max="20" step="1"></label>
+          <label>Bir sıradaki koltuk sayısı<input type="number" id="uzunluk" min="2" max="999" step="1" inputmode="numeric"></label>
+        </div>
+      </div>
+
+      <div class="kart vurgu" id="kodKart">
+        <h2>2. Kodu herkese ver</h2>
+        <div class="kod" id="kod" aria-live="polite"></div>
+        <p class="sayac" id="geriSayim"></p>
+        <div class="dugmeler">
+          <button id="kopyala">Kodu kopyala</button>
+          <button class="ikinci" id="baglanti">Bağlantıyı kopyala</button>
+          <button class="ikinci" id="yeniBaslangic">⟳ 30 sn sonra yeniden başlat</button>
+        </div>
+        <p class="not" id="kopyaNot"></p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart" id="katilKart">
+        <h2>3. Katıl ve ışığı yak</h2>
+        <label>Gösteri kodu<input id="kodGir" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-3C-024-A-3-14-…"></label>
+        <p class="uyari" id="kodHata" hidden></p>
+        <div class="iki-sutun">
+          <label>Koltuk numaram<input type="number" id="koltuk" min="1" step="1" inputmode="numeric"></label>
+          <label>Saat düzeltmesi <output id="farkY"></output><input type="range" id="fark" min="-1500" max="1500" step="50"></label>
+        </div>
+        <button class="buyuk" id="yak">💡 Işığı yak</button>
+        <p class="not">Telefonu tam ekran yapıp ekranı açık tutar. Çıkmak için ekrana iki kez dokun. Parlaklığı en yükseğe al.</p>
+      </div>
+
+      <div class="kart" id="onizKart">
+        <div class="baslik">
+          <h2>Tribünden görünüş</h2>
+          <span class="rozet" id="durum"></span>
+        </div>
+        <div class="tuval-kutu"><canvas id="tribun" width="720" height="300" role="img" aria-label="Kalabalığın telefon ışıklarının önizlemesi"></canvas></div>
+        <p class="not" id="onizNot"></p>
+      </div>
+
+      <div class="kart" id="saatKart">
+        <h2>Neden saat yetiyor?</h2>
+        <div class="saat" id="saat"></div>
+        <p class="not">Kod gösterinin desenini, renklerini, temposunu ve <b>başlangıç saatini</b> taşıyor. Her telefon "başlangıçtan beri kaç milisaniye geçti, ben kaçıncı koltuktayım" diye bakıp rengini kendisi hesaplıyor. Telefon saatleri internetten ayarlandığı için genelde birbirine çok yakındır. Senin ışığın komşularından önce ya da sonra yanıyorsa saat düzeltmesini kaydır.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="sahne" hidden>
+    <div class="sahne-yazi" id="sahneYazi"></div>
+    <button class="sahne-cik" id="cik" aria-label="Işığı kapat">✕</button>
+  </div>
+  <script type="module">/*BETIK*/</script>
+</body>
+</html>

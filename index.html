@@ -1,0 +1,523 @@
+<!doctype html>
+<!-- Bu dosya sayfa.html, style.css, core.mjs ve app.mjs dosyalarından "node yap.mjs" ile üretilir. Değişikliği o dosyalarda yap. -->
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d0709">
+  <title>Işık Dalgası</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+:root {
+  --ink: #0d0709; --ink2: #1a0d10; --border: #3a1a1e; --cream: #fff1d2;
+  --gold: #ffcf3a; --red: #c8322b; --teal: #5fd7ff; --green: #5fcf7a; --orange: #ff8a3d;
+  --soft: #c9b9a0; --kirmizi-yazi: #ff8f86;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ink); color: var(--cream); font-family: Rubik, system-ui, sans-serif; }
+header { padding: 22px 28px 6px; }
+h1 { margin: 0; font-size: 30px; font-weight: 800; color: var(--gold); }
+header p { margin: 6px 0 0; color: var(--soft); max-width: 900px; }
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; padding: 14px 28px 28px; align-items: start; }
+.sol, .sag { min-width: 0; }
+.kart { background: var(--ink2); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px; margin-bottom: 16px; min-width: 0; }
+.kart.vurgu { border-color: var(--gold); }
+.kart h2 { margin: 0 0 12px; font-size: 18px; color: var(--gold); }
+.not { color: var(--soft); font-size: 13px; margin: 10px 0 0; line-height: 1.45; }
+.not b { color: var(--cream); }
+.uyari { color: var(--kirmizi-yazi); font-size: 13px; margin: -4px 0 10px; }
+.baslik { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.baslik h2 { margin: 0; }
+
+button { font: inherit; font-weight: 600; border: 0; border-radius: 12px; padding: 9px 14px; cursor: pointer; background: var(--gold); color: var(--ink); }
+button:hover { filter: brightness(1.1); }
+.ikinci { background: var(--ink); color: var(--cream); border: 1px solid var(--border); }
+button.tam { width: 100%; }
+button.buyuk { width: 100%; font-size: 20px; padding: 14px; margin-top: 4px; }
+input { font: inherit; color: var(--cream); background: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; width: 100%; min-width: 0; }
+input:focus, button:focus-visible { outline: 2px solid var(--gold); outline-offset: 1px; }
+input.hatali { border-color: var(--kirmizi-yazi); }
+input[type=range] { padding: 0; border: 0; background: none; accent-color: var(--gold); }
+#kodGir { font-family: ui-monospace, Menlo, monospace; letter-spacing: .04em; text-transform: uppercase; }
+label { display: grid; gap: 6px; font-size: 14px; color: var(--soft); margin-bottom: 12px; align-content: start; }
+label output { color: var(--cream); font-weight: 600; }
+.alan { margin-bottom: 12px; }
+.etiket { display: block; font-size: 14px; color: var(--soft); margin-bottom: 6px; }
+.etiket small { font-size: 12px; }
+.iki-sutun { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+
+.desenler { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.desenler button { background: var(--ink); color: var(--cream); border: 1px solid var(--border); padding: 10px 4px; font-size: 13px; display: grid; gap: 4px; justify-items: center; }
+.desenler button span { font-size: 20px; }
+.desenler button[aria-checked="true"] { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+.renkler { display: flex; flex-wrap: wrap; gap: 8px; }
+.renkler button { width: 40px; height: 40px; border-radius: 50%; padding: 0; border: 2px solid var(--border); position: relative; color: #0d0709; font-weight: 800; font-size: 14px; }
+.renkler button[aria-pressed="true"] { border-color: var(--cream); box-shadow: 0 0 0 2px var(--ink2), 0 0 12px currentColor; }
+
+.kod { font-family: ui-monospace, Menlo, monospace; font-size: 26px; font-weight: 700; color: var(--cream); background: var(--ink); border: 1px dashed var(--gold);
+  border-radius: 12px; padding: 12px; text-align: center; letter-spacing: .05em; word-break: break-all; user-select: all; }
+.sayac { text-align: center; font-size: 15px; color: var(--soft); margin: 10px 0 12px; }
+.sayac b { color: var(--gold); }
+.dugmeler { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.rozet { border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 600; background: var(--border); color: var(--soft); }
+.rozet.canli { background: var(--red); color: var(--cream); }
+.tuval-kutu { position: relative; }
+canvas { display: block; width: 100%; height: auto; border-radius: 12px; background: #050304; }
+.saat { font-family: ui-monospace, Menlo, monospace; font-size: 28px; font-weight: 700; color: var(--gold); }
+.saat small { font-size: 16px; color: var(--soft); }
+
+#sahne { position: fixed; inset: 0; z-index: 50; background: #000; display: grid; place-items: center; touch-action: manipulation; cursor: none; }
+.sahne-yazi { font-size: 22px; font-weight: 800; text-align: center; color: rgba(255, 241, 210, .85); text-shadow: 0 1px 6px #000; padding: 20px; pointer-events: none; }
+.sahne-cik { position: absolute; top: 14px; right: 14px; width: 44px; height: 44px; border-radius: 50%; padding: 0; background: rgba(0, 0, 0, .35); color: #fff; border: 1px solid rgba(255, 255, 255, .3); cursor: pointer; }
+
+@media (max-width: 1000px) {
+  main { display: flex; flex-direction: column; align-items: stretch; padding: 12px 16px 24px; }
+  header { padding: 18px 16px 4px; }
+  .sol, .sag { display: contents; }
+  #katilKart { order: 1; } #kurKart { order: 2; } #kodKart { order: 3; } #onizKart { order: 4; } #saatKart { order: 5; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: 26px; }
+  .desenler { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .iki-sutun { grid-template-columns: 1fr; gap: 0; }
+  .kod { font-size: 20px; }
+}
+.desen-not { margin: 10px 0 14px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>✨ Işık Dalgası</h1>
+    <p>Konserde ya da tribünde herkesin telefonu aynı anda yansın. Bir kişi gösteriyi kurup kısa bir kod veriyor; herkes kodu ve koltuk numarasını giriyor. Telefonlar internet olmadan, sadece kendi saatlerine bakarak aynı dalgayı, nabzı ya da gökkuşağını çiziyor.</p>
+  </header>
+
+  <main>
+    <section class="sol">
+      <div class="kart" id="kurKart">
+        <h2>1. Gösteriyi kur</h2>
+        <div class="desenler" id="desenler" role="radiogroup" aria-label="Desen"></div>
+        <p class="not desen-not" id="desenNot"></p>
+        <div class="alan">
+          <span class="etiket">Renkler <small>(sırayla, en çok 6)</small></span>
+          <div class="renkler" id="renkler"></div>
+        </div>
+        <div class="iki-sutun">
+          <label>Tempo <output id="bpmY"></output><input type="range" id="bpm" min="40" max="240" step="1"></label>
+          <div class="alan"><span class="etiket">Şarkıya göre</span><button class="ikinci tam" id="vurus">👆 Vuruşa dokun</button></div>
+        </div>
+        <label id="hizAlan">Akış hızı <output id="hizY"></output><input type="range" id="hiz" min="1" max="60" step="1"></label>
+        <div class="iki-sutun">
+          <label id="genAlan">Dalga genişliği <output id="genY"></output><input type="range" id="genislik" min="1" max="20" step="1"></label>
+          <label>Bir sıradaki koltuk sayısı<input type="number" id="uzunluk" min="2" max="999" step="1" inputmode="numeric"></label>
+        </div>
+      </div>
+
+      <div class="kart vurgu" id="kodKart">
+        <h2>2. Kodu herkese ver</h2>
+        <div class="kod" id="kod" aria-live="polite"></div>
+        <p class="sayac" id="geriSayim"></p>
+        <div class="dugmeler">
+          <button id="kopyala">Kodu kopyala</button>
+          <button class="ikinci" id="baglanti">Bağlantıyı kopyala</button>
+          <button class="ikinci" id="yeniBaslangic">⟳ 30 sn sonra yeniden başlat</button>
+        </div>
+        <p class="not" id="kopyaNot"></p>
+      </div>
+    </section>
+
+    <section class="sag">
+      <div class="kart" id="katilKart">
+        <h2>3. Katıl ve ışığı yak</h2>
+        <label>Gösteri kodu<input id="kodGir" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="A-3C-024-A-3-14-…"></label>
+        <p class="uyari" id="kodHata" hidden></p>
+        <div class="iki-sutun">
+          <label>Koltuk numaram<input type="number" id="koltuk" min="1" step="1" inputmode="numeric"></label>
+          <label>Saat düzeltmesi <output id="farkY"></output><input type="range" id="fark" min="-1500" max="1500" step="50"></label>
+        </div>
+        <button class="buyuk" id="yak">💡 Işığı yak</button>
+        <p class="not">Telefonu tam ekran yapıp ekranı açık tutar. Çıkmak için ekrana iki kez dokun. Parlaklığı en yükseğe al.</p>
+      </div>
+
+      <div class="kart" id="onizKart">
+        <div class="baslik">
+          <h2>Tribünden görünüş</h2>
+          <span class="rozet" id="durum"></span>
+        </div>
+        <div class="tuval-kutu"><canvas id="tribun" width="720" height="300" role="img" aria-label="Kalabalığın telefon ışıklarının önizlemesi"></canvas></div>
+        <p class="not" id="onizNot"></p>
+      </div>
+
+      <div class="kart" id="saatKart">
+        <h2>Neden saat yetiyor?</h2>
+        <div class="saat" id="saat"></div>
+        <p class="not">Kod gösterinin desenini, renklerini, temposunu ve <b>başlangıç saatini</b> taşıyor. Her telefon "başlangıçtan beri kaç milisaniye geçti, ben kaçıncı koltuktayım" diye bakıp rengini kendisi hesaplıyor. Telefon saatleri internetten ayarlandığı için genelde birbirine çok yakındır. Senin ışığın komşularından önce ya da sonra yanıyorsa saat düzeltmesini kaydır.</p>
+      </div>
+    </section>
+  </main>
+
+  <div id="sahne" hidden>
+    <div class="sahne-yazi" id="sahneYazi"></div>
+    <button class="sahne-cik" id="cik" aria-label="Işığı kapat">✕</button>
+  </div>
+  <script type="module">
+// ---- core.mjs ----
+// Işık Dalgası — hesap çekirdeği (arayüzden bağımsız, test edilebilir)
+// Herkes aynı gösteri kodunu girer. Her telefon kendi koltuk numarasından ve kendi saatinden,
+// o anda hangi rengi göstereceğini hesaplar. İnternet ya da sunucu gerekmez; yalnızca saatler aynı olmalı.
+
+const RENKLER = [
+  { ad: 'Kırmızı', hex: '#ff3b30' }, { ad: 'Turuncu', hex: '#ff8a3d' }, { ad: 'Sarı', hex: '#ffcf3a' },
+  { ad: 'Yeşil', hex: '#5fcf7a' }, { ad: 'Turkuaz', hex: '#5fd7ff' }, { ad: 'Mavi', hex: '#3a6bff' },
+  { ad: 'Mor', hex: '#a35bff' }, { ad: 'Pembe', hex: '#ff5fb0' }, { ad: 'Beyaz', hex: '#ffffff' },
+];
+
+const DESENLER = [
+  { id: 'degisim', harf: 'D', ad: 'Renk değişimi', aciklama: 'Herkes aynı renkte; her 4 vuruşta bir sonraki renge geçiliyor.' },
+  { id: 'nabiz', harf: 'N', ad: 'Nabız', aciklama: 'Her vuruşta herkes birden parlıyor ve yavaşça sönüyor.' },
+  { id: 'dalga', harf: 'A', ad: 'Dalga', aciklama: 'Işık sıranın bir ucundan öbür ucuna koltuk koltuk akıyor.' },
+  { id: 'gokkusagi', harf: 'G', ad: 'Gökkuşağı', aciklama: 'Sıra boyunca bütün renkler yan yana diziliyor ve kayıyor.' },
+  { id: 'kovalamaca', harf: 'K', ad: 'Kovalamaca', aciklama: 'Koltuklar gruplara ayrılıyor; her vuruşta sıradaki grup yanıyor.' },
+];
+
+const SINIR = {
+  bpm: [40, 240], hiz: [1, 60], genislik: [1, 20], uzunluk: [2, 999], renk: [1, 6],
+};
+const SONUK = 0.06;          // ışığın sönükken kalan parlaklığı (karanlıkta tamamen kapanmasın)
+const KOD_TABANI = Date.UTC(2026, 0, 1); // başlangıç saniyeleri bu andan sayılır
+const ASAL = 1259;           // sağlama için asal sayı (iki base36 hanesine sığar)
+
+function hexRgb(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+function hsvRgb(h, s = 1, v = 1) {
+  h = ((h % 360) + 360) % 360;
+  const f = n => { const k = (n + h / 60) % 6; return v - v * s * Math.max(0, Math.min(k, 4 - k, 1)); };
+  return [f(5), f(3), f(1)].map(x => Math.round(x * 255));
+}
+const mod = (a, b) => ((a % b) + b) % b;
+
+// ---------- Bir koltuğun t anındaki rengi ----------
+// p: program, koltuk: 0'dan başlayan sıra içi numara, t: başlangıçtan beri geçen ms
+// Dönüş: { rgb: [r,g,b] (parlaklık uygulanmış), parlaklik: 0..1, renk: palet sırası ya da null, basladi }
+function renk(p, koltuk, t) {
+  if (t < 0) return { rgb: [0, 0, 0], parlaklik: 0, renk: null, basladi: false };
+  const vurus = 60000 / p.bpm, n = p.renkler.length;
+  const kaplama = (i, b) => {
+    const c = hexRgb(RENKLER[p.renkler[mod(i, n)]].hex);
+    return { rgb: c.map(x => Math.round(x * b)), parlaklik: b, renk: p.renkler[mod(i, n)], basladi: true };
+  };
+  const vi = Math.floor(t / vurus);
+  switch (p.desen) {
+    case 'degisim':
+      return kaplama(Math.floor(vi / 4), 1);
+    case 'nabiz': {
+      const faz = t / vurus - vi;
+      return kaplama(vi, SONUK + (1 - SONUK) * Math.exp(-5 * faz));
+    }
+    case 'dalga': {
+      const g = p.genislik, L = p.uzunluk + 2 * g;       // dalga sıranın dışından girip dışına çıkar
+      const yol = (t / 1000) * p.hiz;                      // başlangıçtan beri kaç koltuk ilerledi
+      const kac = Math.floor(yol / L), tepe = mod(yol, L) - g;
+      const d = Math.abs(koltuk - tepe);
+      const b = d < g ? 0.5 * (1 + Math.cos((Math.PI * d) / g)) : 0;
+      return kaplama(kac, SONUK + (1 - SONUK) * b);
+    }
+    case 'gokkusagi': {
+      const ton = ((koltuk - (t / 1000) * p.hiz) / p.uzunluk) * 360;
+      return { rgb: hsvRgb(ton), parlaklik: 1, renk: null, basladi: true };
+    }
+    case 'kovalamaca': {
+      const grup = Math.max(2, n);
+      const yanik = mod(koltuk, grup) === mod(vi, grup);
+      return kaplama(mod(koltuk, grup), yanik ? 1 : SONUK);
+    }
+    default:
+      throw new Error('Bilinmeyen desen: ' + p.desen);
+  }
+}
+
+// ---------- Gösteri kodu ----------
+// Örnek: A-3C-0246-8-3-14-AB12C-0F  (desen, bpm, renkler, hız, genişlik, sıra uzunluğu, başlangıç, sağlama)
+const b36 = n => n.toString(36).toUpperCase();
+function saglama(govde) {
+  const s = govde.replace(/-/g, '');
+  let top = 0;
+  for (let i = 0; i < s.length; i++) top += (i + 1) * parseInt(s[i], 36);
+  return b36(mod(top, ASAL)).padStart(2, '0');
+}
+function kodla(p) {
+  const d = DESENLER.find(x => x.id === p.desen);
+  if (!d) throw new Error('Bilinmeyen desen');
+  const sn = Math.round((p.baslangic - KOD_TABANI) / 1000);
+  const govde = [d.harf, b36(p.bpm), p.renkler.join(''), b36(p.hiz), b36(p.genislik), b36(p.uzunluk), b36(sn)].join('-');
+  return govde + '-' + saglama(govde);
+}
+const aralik = (x, [a, b]) => Number.isInteger(x) && x >= a && x <= b;
+function coz(metin) {
+  const kod = String(metin).toUpperCase().replace(/\s+/g, '').replace(/[–—_]/g, '-');
+  const p = kod.split('-');
+  if (p.length !== 8 || p.some(x => !x || !/^[0-9A-Z]+$/.test(x))) return { hata: 'Kod 8 parçadan oluşmalı (örneğin A-3C-0246-8-3-14-AB12C-0F).' };
+  if (saglama(p.slice(0, 7).join('-')) !== p[7]) return { hata: 'Kodda yazım hatası var: sağlama tutmuyor. Kodu yeniden kontrol et.' };
+  const d = DESENLER.find(x => x.harf === p[0]);
+  const prog = {
+    desen: d?.id, bpm: parseInt(p[1], 36), renkler: [...p[2]].map(Number), hiz: parseInt(p[3], 36),
+    genislik: parseInt(p[4], 36), uzunluk: parseInt(p[5], 36), baslangic: KOD_TABANI + parseInt(p[6], 36) * 1000,
+  };
+  const h = programHatasi(prog);
+  return h ? { hata: h } : { program: prog };
+}
+function programHatasi(p) {
+  if (!DESENLER.some(d => d.id === p.desen)) return 'Desen tanınmadı.';
+  if (!aralik(p.bpm, SINIR.bpm)) return `Tempo ${SINIR.bpm[0]} ile ${SINIR.bpm[1]} vuruş/dakika arasında olmalı.`;
+  if (!Array.isArray(p.renkler) || p.renkler.length < SINIR.renk[0] || p.renkler.length > SINIR.renk[1]
+    || p.renkler.some(r => !Number.isInteger(r) || r < 0 || r >= RENKLER.length)) return `1 ile ${SINIR.renk[1]} arasında renk seçilmeli.`;
+  if (!aralik(p.hiz, SINIR.hiz)) return `Hız ${SINIR.hiz[0]} ile ${SINIR.hiz[1]} koltuk/saniye arasında olmalı.`;
+  if (!aralik(p.genislik, SINIR.genislik)) return `Dalga genişliği ${SINIR.genislik[0]} ile ${SINIR.genislik[1]} koltuk arasında olmalı.`;
+  if (!aralik(p.uzunluk, SINIR.uzunluk)) return `Sıra uzunluğu ${SINIR.uzunluk[0]} ile ${SINIR.uzunluk[1]} koltuk arasında olmalı.`;
+  if (!Number.isFinite(p.baslangic) || p.baslangic < KOD_TABANI) return 'Başlangıç saati geçersiz.';
+  return null;
+}
+
+// Herkesin kodu girmesine vakit kalsın diye başlangıcı en az `pay` saniye sonraki ilk 10 saniyeye yuvarla
+function sonrakiBaslangic(simdi, pay = 30) {
+  return Math.ceil((simdi + pay * 1000) / 10000) * 10000;
+}
+// Dalga bir uçtan öbür uca kaç saniyede gider
+const dalgaSuresi = p => (p.uzunluk + 2 * p.genislik) / p.hiz;
+
+// ---- app.mjs ----
+
+const $ = id => document.getElementById(id);
+const ANAHTAR = 'isik-dalgasi-v1';
+const SIMGE = { degisim: '🎨', nabiz: '💓', dalga: '🌊', gokkusagi: '🌈', kovalamaca: '🏃' };
+const sayi = (x, k = 0) => x.toLocaleString('tr-TR', { maximumFractionDigits: k });
+const ikiHane = n => String(n).padStart(2, '0');
+const saatYaz = ms => { const d = new Date(ms); return `${ikiHane(d.getHours())}:${ikiHane(d.getMinutes())}:${ikiHane(d.getSeconds())}`; };
+function sureYaz(sn) {
+  sn = Math.round(sn);
+  if (sn < 60) return `${sn} sn`;
+  if (sn < 3600) return `${Math.floor(sn / 60)} dk ${ikiHane(sn % 60)} sn`;
+  return `${Math.floor(sn / 3600)} sa ${Math.floor((sn % 3600) / 60)} dk`;
+}
+
+// ---------- Durum ----------
+const simdi = () => Date.now() + katil.fark;
+let kur = { desen: 'dalga', renkler: [0, 2, 4], bpm: 120, hiz: 12, genislik: 5, uzunluk: 40, baslangic: sonrakiBaslangic(Date.now()) };
+let katil = { koltuk: 12, fark: 0 };
+try {
+  const k = JSON.parse(localStorage.getItem(ANAHTAR));
+  if (k?.kur && !programHatasi(k.kur)) kur = k.kur;
+  if (k?.katil && Number.isFinite(k.katil.fark)) katil = { koltuk: k.katil.koltuk, fark: k.katil.fark };
+} catch { /* bozuk kayıt: yok say */ }
+if (Date.now() - kur.baslangic > 86400000) kur.baslangic = sonrakiBaslangic(Date.now()); // bir günden eski gösteri: yenile
+const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify({ kur, katil })); } catch { /* gizli pencere vb. */ } };
+const acilis = Date.now();
+
+// Bağlantıyla gelen kod (…/index.html#A-3C-…)
+{
+  const h = decodeURIComponent(location.hash.slice(1));
+  const r = h ? coz(h) : null;
+  if (r?.program) kur = r.program;
+}
+
+// ---------- Kurulum girdileri ----------
+$('desenler').innerHTML = DESENLER.map(d => `<button role="radio" data-d="${d.id}"><span>${SIMGE[d.id]}</span>${d.ad}</button>`).join('');
+$('desenler').addEventListener('click', e => {
+  const b = e.target.closest('[data-d]'); if (!b) return;
+  kur.desen = b.dataset.d; kurDegisti();
+});
+$('renkler').innerHTML = RENKLER.map((r, i) => `<button data-r="${i}" style="background:${r.hex};color:${r.hex}" title="${r.ad}" aria-label="${r.ad}"></button>`).join('');
+$('renkler').addEventListener('click', e => {
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  const i = +b.dataset.r, yer = kur.renkler.indexOf(i);
+  if (yer >= 0) { if (kur.renkler.length > 1) kur.renkler.splice(yer, 1); }
+  else if (kur.renkler.length < SINIR.renk[1]) kur.renkler.push(i);
+  kurDegisti();
+});
+for (const id of ['bpm', 'hiz', 'genislik', 'uzunluk']) {
+  $(id).addEventListener('input', () => {
+    const v = Math.round(Number($(id).value)), [a, b] = SINIR[id];
+    if (id === 'uzunluk') {
+      const gecerli = Number.isFinite(v) && v >= a && v <= b;
+      $(id).classList.toggle('hatali', !gecerli);
+      if (!gecerli) return;
+    }
+    kur[id] = v; kurDegisti(id === 'uzunluk');
+  });
+}
+// Vuruşa dokun: son dokunuşların arasındaki ortalama süreden tempo
+let dokunuslar = [];
+$('vurus').addEventListener('click', () => {
+  const t = performance.now();
+  if (dokunuslar.length && t - dokunuslar.at(-1) > 2000) dokunuslar = [];
+  dokunuslar.push(t); dokunuslar = dokunuslar.slice(-5);
+  if (dokunuslar.length >= 2) {
+    const ara = (dokunuslar.at(-1) - dokunuslar[0]) / (dokunuslar.length - 1);
+    kur.bpm = Math.min(SINIR.bpm[1], Math.max(SINIR.bpm[0], Math.round(60000 / ara)));
+    kurDegisti();
+  }
+  $('vurus').textContent = dokunuslar.length >= 2 ? `👆 ${kur.bpm} vuruş/dk · dokunmaya devam` : '👆 Vuruşa dokun…';
+});
+$('yeniBaslangic').addEventListener('click', () => { kur.baslangic = sonrakiBaslangic(Date.now()); kurDegisti(); });
+
+function kurYaz(uzunlukDahil = true) {
+  document.querySelectorAll('[data-d]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.d === kur.desen)));
+  document.querySelectorAll('[data-r]').forEach(b => {
+    const s = kur.renkler.indexOf(+b.dataset.r);
+    b.setAttribute('aria-pressed', String(s >= 0));
+    b.innerHTML = s >= 0 ? `<span style="color:#0d0709">${s + 1}</span>` : '';
+  });
+  const d = DESENLER.find(x => x.id === kur.desen);
+  const kullanir = { bpm: ['degisim', 'nabiz', 'kovalamaca'], hiz: ['dalga', 'gokkusagi'], gen: ['dalga'], renk: ['degisim', 'nabiz', 'dalga', 'kovalamaca'] };
+  $('bpm').closest('.iki-sutun').style.opacity = kullanir.bpm.includes(kur.desen) ? 1 : 0.45;
+  $('hizAlan').style.opacity = kullanir.hiz.includes(kur.desen) ? 1 : 0.45;
+  $('genAlan').style.opacity = kullanir.gen.includes(kur.desen) ? 1 : 0.45;
+  $('renkler').style.opacity = kullanir.renk.includes(kur.desen) ? 1 : 0.45;
+  const ek = kur.desen === 'dalga' ? ` ${kur.uzunluk} koltukluk sırayı ${sayi(dalgaSuresi(kur), 1)} saniyede geçiyor.`
+    : kur.desen === 'gokkusagi' ? ' Renk seçimi ve tempo bu desende kullanılmıyor.'
+    : kur.desen === 'kovalamaca' ? ` ${Math.max(2, kur.renkler.length)} grup var; her renk bir grup.` : '';
+  $('desenNot').textContent = d.aciklama + ek;
+  $('bpm').value = kur.bpm; $('bpmY').textContent = `${kur.bpm} vuruş/dk`;
+  $('hiz').value = kur.hiz; $('hizY').textContent = `saniyede ${kur.hiz} koltuk`;
+  $('genislik').value = kur.genislik; $('genY').textContent = `${kur.genislik} koltuk`;
+  if (uzunlukDahil) { $('uzunluk').value = kur.uzunluk; $('uzunluk').classList.remove('hatali'); }
+  $('koltuk').max = kur.uzunluk;
+}
+function kodYaz() {
+  const k = kodla(kur);
+  $('kod').textContent = k;
+  if (!kodElle) { $('kodGir').value = k; kodHatasi(null); }
+}
+let kodElle = false; // katılımcı kodu kendisi yazdıysa üzerine yazma
+function kurDegisti(uzunlukElle = false) {
+  kodElle = false;
+  if (location.hash) history.replaceState(null, '', location.pathname + location.search); // eski bağlantı kodu ayarları ezmesin
+  kurYaz(!uzunlukElle); kodYaz(); kaydet(); katilKontrol();
+}
+
+// ---------- Katılma ----------
+function kodHatasi(m) { $('kodHata').hidden = !m; $('kodHata').textContent = m || ''; $('kodGir').classList.toggle('hatali', !!m); }
+$('kodGir').addEventListener('input', () => {
+  kodElle = true;
+  const v = $('kodGir').value.trim();
+  if (!v) { kodHatasi('Gösteriyi kuran kişinin verdiği kodu yaz.'); katilKontrol(); return; }
+  const r = coz(v);
+  if (r.hata) { kodHatasi(r.hata); katilKontrol(); return; }
+  kodHatasi(null);
+  kur = r.program; kurYaz(); $('kod').textContent = kodla(kur); kaydet(); katilKontrol();
+});
+$('koltuk').value = katil.koltuk;
+$('koltuk').addEventListener('input', () => { katil.koltuk = Math.round(Number($('koltuk').value)); kaydet(); katilKontrol(); });
+$('fark').value = katil.fark;
+const farkYaz = () => { $('farkY').textContent = katil.fark === 0 ? 'yok' : `${katil.fark > 0 ? '+' : '−'}${sayi(Math.abs(katil.fark) / 1000, 2)} sn`; };
+$('fark').addEventListener('input', () => { katil.fark = Number($('fark').value); farkYaz(); kaydet(); });
+function katilKontrol() {
+  const kOk = Number.isInteger(katil.koltuk) && katil.koltuk >= 1 && katil.koltuk <= kur.uzunluk;
+  $('koltuk').classList.toggle('hatali', !kOk);
+  const kodOk = $('kodHata').hidden;
+  $('yak').disabled = !(kOk && kodOk);
+  $('yak').textContent = !kodOk ? 'Önce kodu düzelt' : !kOk ? `Koltuk 1 ile ${kur.uzunluk} arasında olmalı` : '💡 Işığı yak';
+}
+
+// ---------- Kopyalama ----------
+async function kopya(metin, ne) {
+  let tamam = false;
+  try { await navigator.clipboard.writeText(metin); tamam = true; } catch {
+    const ta = document.createElement('textarea'); ta.value = metin; document.body.appendChild(ta); ta.select();
+    try { tamam = document.execCommand('copy'); } catch { /* yok */ }
+    ta.remove();
+  }
+  $('kopyaNot').textContent = tamam ? `${ne} kopyalandı.` : `${ne} kopyalanamadı; elle seçip kopyala: ${metin}`;
+}
+$('kopyala').addEventListener('click', () => kopya(kodla(kur), 'Kod'));
+$('baglanti').addEventListener('click', () => kopya(location.href.split('#')[0] + '#' + kodla(kur), 'Bağlantı'));
+
+// ---------- Tribün önizlemesi ----------
+function tribunCiz(t, deneme) {
+  const cv = $('tribun'), c = cv.getContext('2d'), W = cv.width, H = cv.height;
+  c.fillStyle = '#050304'; c.fillRect(0, 0, W, H);
+  const goster = Math.min(kur.uzunluk, 40), SIRA = 5;
+  for (let s = 0; s < SIRA; s++) {
+    const olcek = 0.55 + 0.45 * (s / (SIRA - 1));              // arka sıra küçük, ön sıra büyük
+    const y = 40 + s * ((H - 70) / (SIRA - 1)), bosluk = (W - 40) / goster;
+    for (let k = 0; k < goster; k++) {
+      const x = 20 + bosluk * (k + 0.5);
+      const r = renk(kur, k, t);
+      const [cr, cg, cb] = r.rgb, yaricap = Math.max(3, bosluk * 0.42) * olcek;
+      // parıltı
+      const g = c.createRadialGradient(x, y, 0, x, y, yaricap * 3.2);
+      g.addColorStop(0, `rgba(${cr},${cg},${cb},${0.55 * r.parlaklik})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      c.fillStyle = g; c.fillRect(x - yaricap * 3.2, y - yaricap * 3.2, yaricap * 6.4, yaricap * 6.4);
+      c.fillStyle = `rgb(${cr},${cg},${cb})`;
+      c.fillRect(x - yaricap * 0.6, y - yaricap, yaricap * 1.2, yaricap * 2);
+    }
+  }
+  // benim koltuğum: ön sırada
+  const ben = katil.koltuk - 1;
+  if (ben >= 0 && ben < goster) {
+    const bosluk = (W - 40) / goster, x = 20 + bosluk * (ben + 0.5), y = H - 30;
+    c.strokeStyle = '#ffcf3a'; c.lineWidth = 2; c.beginPath(); c.arc(x, y, Math.max(9, bosluk * 0.55), 0, Math.PI * 2); c.stroke();
+    c.fillStyle = '#ffcf3a'; c.font = '700 13px Rubik, system-ui'; c.textAlign = 'center'; c.fillText('sen', x, H - 6); c.textAlign = 'left';
+  }
+  if (deneme) { c.fillStyle = 'rgba(255,241,210,.7)'; c.font = '600 13px Rubik, system-ui'; c.fillText('deneme gösterimi', 12, 20); }
+}
+
+// ---------- Tam ekran ışık ----------
+let sahneAcik = false, kilit = null;
+async function ekranAcikKalsin() {
+  try { if ('wakeLock' in navigator) kilit = await navigator.wakeLock.request('screen'); } catch { kilit = null; }
+}
+$('yak').addEventListener('click', async () => {
+  sahneAcik = true; $('sahne').hidden = false;
+  try { await document.documentElement.requestFullscreen?.(); } catch { /* izin yoksa da çalışır */ }
+  ekranAcikKalsin();
+});
+function sahneKapat() {
+  if (!sahneAcik) return;
+  sahneAcik = false; $('sahne').hidden = true;
+  kilit?.release?.().catch(() => {}); kilit = null;
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+}
+$('cik').addEventListener('click', sahneKapat);
+$('sahne').addEventListener('dblclick', sahneKapat);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') sahneKapat(); });
+document.addEventListener('visibilitychange', () => { if (sahneAcik && document.visibilityState === 'visible') ekranAcikKalsin(); });
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && sahneAcik) { /* kullanıcı tam ekrandan çıktı; ışık açık kalsın */ } });
+
+// ---------- Ana döngü ----------
+let sonYazi = 0;
+function dongu() {
+  const an = simdi(), t = an - kur.baslangic, basladi = t >= 0;
+  if (sahneAcik) {
+    const r = renk(kur, katil.koltuk - 1, t);
+    $('sahne').style.background = `rgb(${r.rgb.join(',')})`;
+    $('sahneYazi').textContent = basladi ? '' : `Koltuk ${katil.koltuk} · gösteri ${sureYaz(-t / 1000)} sonra başlıyor`;
+  } else {
+    tribunCiz(basladi ? t : an - acilis, !basladi);
+  }
+  if (an - sonYazi > 200) {
+    sonYazi = an;
+    $('geriSayim').innerHTML = basladi
+      ? `Başlangıç saati <b>${saatYaz(kur.baslangic)}</b> · başlayalı <b>${sureYaz(t / 1000)}</b> oldu. Geç gelenler de kodu girip katılabilir.`
+      : `Başlangıç saati <b>${saatYaz(kur.baslangic)}</b> · <b>${sureYaz(-t / 1000)}</b> kaldı.`;
+    $('durum').textContent = basladi ? '● Canlı' : `Başlamasına ${sureYaz(-t / 1000)}`;
+    $('durum').classList.toggle('canli', basladi);
+    const goster = Math.min(kur.uzunluk, 40);
+    $('onizNot').textContent = (basladi ? 'Şu an herkesin telefonunda görünen bu.' : 'Gösteri başlayana kadar desen deneme olarak oynuyor.')
+      + (kur.uzunluk > goster ? ` Sıranın ilk ${goster} koltuğu çiziliyor.` : '') + ' Her sıra aynı deseni gösteriyor.';
+    const d = new Date(an);
+    $('saat').innerHTML = `${saatYaz(an)}<small>.${String(d.getMilliseconds()).padStart(3, '0')}</small>`;
+  }
+  requestAnimationFrame(dongu);
+}
+
+kurYaz(); kodYaz(); farkYaz(); katilKontrol();
+requestAnimationFrame(dongu);
+</script>
+</body>
+</html>
